@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { WisprMark } from "@/components/brand/WisprFlow";
 import { Mic } from "@/components/ui/Icon";
-import { cn } from "@/lib/utils";
+import { cleanPath, cn } from "@/lib/utils";
 import { type Effect, type UtteranceSource, useVoice } from "./VoiceProvider";
 
 function effectLabel(e: Effect): { text: string; tone: "ok" | "warn" | "alert" | "" } {
@@ -33,6 +35,8 @@ const SOURCE_LABEL: Record<UtteranceSource, string> = {
 /** Always-on voice control: mic (Wispr Flow API) + a dictation bar the Wispr Flow app types into. */
 export function VoiceDock() {
   const v = useVoice();
+  // The 3D world has its own controls along the bottom, and typing here would walk her around.
+  const hidden = cleanPath(usePathname()).startsWith("/explore");
   const [text, setText] = useState("");
   const [open, setOpen] = useState(true);
   const sourceRef = useRef<UtteranceSource>("typed");
@@ -67,6 +71,7 @@ export function VoiceDock() {
   };
 
   useEffect(() => {
+    if (hidden) return;
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       const typing = el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
@@ -81,7 +86,9 @@ export function VoiceDock() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [v]);
+  }, [v, hidden]);
+
+  if (hidden) return null;
 
   const listening = v.phase === "listening";
   const busy = v.phase === "transcribing" || v.phase === "thinking";
@@ -102,7 +109,13 @@ export function VoiceDock() {
                       <i />
                       <i />
                     </span>
-                    {v.phase === "transcribing" ? "Transcribing with Wispr Flow…" : "Working on it…"}
+                    {v.phase === "transcribing" ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <WisprMark size={14} /> Transcribing with Wispr Flow…
+                      </span>
+                    ) : (
+                      "Working on it…"
+                    )}
                   </div>
                 )}
                 {v.heard && (
@@ -150,6 +163,7 @@ export function VoiceDock() {
 
         {s && !s.wispr.configured && !hasCard && (
           <div className="voice-card py-2.5 text-[0.86rem] text-ink-soft">
+            <WisprMark size={16} className="mr-1.5 align-[-3px]" />
             <strong className="text-ink">Talk to it with Wispr Flow:</strong> click the bar below, hold your Wispr Flow shortcut and speak —
             e.g. <em>“BP ki goli le li, par chakkar aaya”</em>. It sends by itself.
             {!s.llm.configured && <span className="text-ink-faint"> (No AI key: basic Hindi/English understanding.)</span>}
@@ -193,7 +207,7 @@ export function VoiceDock() {
               aria-label="Dictate or type a command"
             />
             <div className="mt-1 flex flex-wrap items-center gap-1.5 px-1">
-              <KeyChip on={Boolean(s?.wispr.configured)} label={s?.wispr.configured ? `Wispr Flow API${s.wispr.mode === "stream" ? " · stream" : ""}` : "Wispr key not set"} />
+              <KeyChip icon={<WisprMark size={12} />} on={Boolean(s?.wispr.configured)} label={s?.wispr.configured ? `Wispr Flow API${s.wispr.mode === "stream" ? " · stream" : ""}` : "Wispr key not set"} />
               <KeyChip on={Boolean(s?.llm.configured)} label={s?.llm.configured ? `AI · ${s.llm.provider}` : "AI key not set"} />
               <KeyChip on={s?.escalation.mode === "live"} label={s?.escalation.mode === "live" ? "Calls live" : "Calls simulated"} warn />
               {v.statusError && <span className="chip chip-alert">Server unreachable</span>}
@@ -210,10 +224,10 @@ export function VoiceDock() {
   );
 }
 
-function KeyChip({ on, label, warn }: { on: boolean; label: string; warn?: boolean }) {
+function KeyChip({ on, label, warn, icon }: { on: boolean; label: string; warn?: boolean; icon?: ReactNode }) {
   return (
     <span className={cn("chip px-2 py-0.5 text-[0.68rem]", on ? "chip-ok" : warn ? "chip-warn" : "")}>
-      <span className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-ok" : warn ? "bg-warn" : "bg-ink-faint")} />
+      {icon ?? <span className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-ok" : warn ? "bg-warn" : "bg-ink-faint")} />}
       {label}
     </span>
   );

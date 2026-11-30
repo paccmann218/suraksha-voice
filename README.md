@@ -95,6 +95,12 @@ The agent replies in the language Wispr detected.
   - `web/src/lib/voice/wisprClient.ts`: the browser (REST and streaming).
   - `GET /api/status` lists every speech path.
 
+## The 3D story world
+
+`/explore` is a walkable 3D village (three.js / React Three Fiber) that tells the same story: press **Stumble** (or F) and the watch on her wrist asks her first, then works through the family chain, with each step tied to the real file in this repo. The voice dock is hidden there; everything else on the site is driven by voice.
+
+3D models under CC BY 4.0: [Arabic Table](https://sketchfab.com/3d-models/arabic-table-51f5f744692242aab2b93305c947dbc6) by smaugthedeceiver, [Old Bookshelf Low poly](https://sketchfab.com/3d-models/old-bookshelf-low-poly-eee6e5c5a94e4b2cad782ce91ed49e18) by Nollien, [Torch](https://sketchfab.com/3d-models/torch-a3b8085436d14977a69f965859d96575) by DJMaesen. The village layout follows Incridea's 3D world. Wispr Flow's logo is Wispr's own, used as attribution.
+
 ## Architecture
 
 ```

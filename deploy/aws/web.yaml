@@ -17,6 +17,7 @@ Resources:
         - { Source: "/command", Target: "/command/index.html", Status: "200" }
         - { Source: "/profile", Target: "/profile/index.html", Status: "200" }
         - { Source: "/family", Target: "/family/index.html", Status: "200" }
+        - { Source: "/explore", Target: "/explore/index.html", Status: "200" }
         - { Source: "/patient", Target: "/sos/", Status: "301" }
         - { Source: "/<*>", Target: "/404.html", Status: "404" }
 

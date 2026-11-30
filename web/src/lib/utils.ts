@@ -1,5 +1,14 @@
 import type { SessionState, Severity } from "./types";
 
+/**
+ * The route without a trailing slash. The static export (Amplify) serves
+ * `/checkin/`, the Node server serves `/checkin`; everything compares the bare form.
+ */
+export function cleanPath(path: string | null | undefined): string {
+  if (!path) return "/";
+  return path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
+}
+
 export function cn(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
 }

@@ -1692,3 +1692,27 @@ button.list-row {
 .opt.is-on.tone-warn { background: var(--warn); border-color: var(--warn); color: var(--ink); }
 .opt.is-on.tone-alert { background: var(--alert); border-color: var(--alert); color: white; }
 .opt.is-on.tone-ok { background: var(--ok); border-color: var(--ok); color: white; }
+
+/* Wispr Flow attribution: official mark + wordmark from public/brand */
+.wispr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: oklch(1 0 0 / 0.72);
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1;
+  transition: border-color 0.2s ease;
+}
+.wispr-badge:hover { border-color: var(--line-strong); }
+.wispr-badge-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.wispr-badge-wordmark { display: block; height: 14px; width: auto; }

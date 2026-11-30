@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PoweredByWispr, WisprMark } from "@/components/brand/WisprFlow";
 import { Reveal } from "@/components/Reveal";
 import { BrandMark } from "./BrandMark";
 
@@ -26,6 +27,12 @@ export function Footer() {
               <Link href="/doctor" className="btn btn-ghost">
                 See the dashboard
               </Link>
+              <Link href="/explore" className="btn btn-ghost">
+                Walk the 3D village
+              </Link>
+            </div>
+            <div className="mt-8 flex justify-center">
+              <PoweredByWispr />
             </div>
           </div>
         </Reveal>
@@ -33,7 +40,9 @@ export function Footer() {
         <div className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-line pt-8 sm:flex-row">
           <BrandMark />
           <div className="eyebrow-sm flex flex-wrap items-center gap-5 text-ink-faint">
-            <span>Speech: Wispr Flow</span>
+            <span className="inline-flex items-center gap-1.5">
+              Speech: <WisprMark size={14} /> Wispr Flow
+            </span>
             <span>AI: Gemini or Claude</span>
             <span>Calls: Twilio</span>
             <span>Wear OS fall detection</span>

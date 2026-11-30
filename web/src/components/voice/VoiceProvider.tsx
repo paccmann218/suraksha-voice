@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, type StatusInfo } from "@/lib/runtime";
+import { cleanPath } from "@/lib/utils";
 import { type RecorderHandle, startRecorder } from "@/lib/voice/recorder";
 import { speak, stopSpeaking } from "@/lib/voice/speak";
 import { warmup, type WisprContext, WisprStream } from "@/lib/voice/wisprClient";
@@ -114,7 +115,7 @@ function surfaceText(s: AgentSurface | null, route: string): string {
 
 export function VoiceProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname() || "/";
+  const pathname = cleanPath(usePathname());
   const [status, setStatus] = useState<StatusInfo | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");

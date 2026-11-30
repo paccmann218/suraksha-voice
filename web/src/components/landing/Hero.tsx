@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { PoweredByWispr } from "@/components/brand/WisprFlow";
 import { HeroCall } from "./HeroCall";
 
 const rise = (delay: number) => ({
@@ -70,11 +71,20 @@ export function Hero() {
             </Link>
           </motion.div>
 
-          <motion.div className="hero-tags" {...rise(0.26)}>
-            {["Wispr Flow", "Hindi · English · Hinglish", "Twilio calls", "Wear OS"].map((t) => (
+          <motion.div className="hero-tags items-center" {...rise(0.26)}>
+            <PoweredByWispr />
+            {["Hindi · English · Hinglish", "Twilio calls", "Wear OS"].map((t) => (
               <span key={t} className="hero-tag">{t}</span>
             ))}
           </motion.div>
+
+          <motion.p className="mt-4 text-[0.92rem] text-ink-soft" {...rise(0.3)}>
+            Or{" "}
+            <Link href="/explore" className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+              walk through her story in the 3D village
+            </Link>{" "}
+            — the fall, the call, and the people who come.
+          </motion.p>
 
           <motion.dl className="hero-stats" {...rise(0.34)}>
             {[

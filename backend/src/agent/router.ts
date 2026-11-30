@@ -38,7 +38,8 @@ function aiLinesSince(from: number): string {
 export async function agentTurn(input: AgentTurnInput): Promise<AgentReply> {
   const text = input.text.trim();
   const language = detectLanguageFromText(text, input.detected_language);
-  const surface = input.surface;
+  // The static site sends "/checkin/"; compare routes without the trailing slash.
+  const surface = { ...input.surface, route: input.surface.route.length > 1 ? input.surface.route.replace(/\/+$/, "") || "/" : input.surface.route };
   const reply = (r: Omit<AgentReply, "language" | "speak">, speak = true): AgentReply => ({ language, speak, ...r });
 
   // 1. Safety floor

@@ -36,6 +36,9 @@ export function Nav() {
           <Link href="/sos" className="nav-link hidden md:inline">
             SOS
           </Link>
+          <Link href="/explore" className="nav-link hidden md:inline">
+            3D world
+          </Link>
           <Link href="/checkin" className="nav-cta">
             Start a check-in
           </Link>

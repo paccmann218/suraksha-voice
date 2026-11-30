@@ -185,7 +185,20 @@ export class CheckinAgent {
       .slice(0, 3)
       .map((id) => {
         const f = after.fields.find((x) => x.id === id)!;
-        const label = f.group === "medicines" ? (p.medications.find((x) => x.id === f.med_id)?.name ?? f.label) : hi ? f.label_hi : f.label;
+        const med = f.group === "medicines" ? p.medications.find((x) => x.id === f.med_id) : undefined;
+        // Amlodipine at 08:00 and 21:00 would otherwise read back as the same thing twice.
+        const twice = med ? p.medications.filter((x) => x.name === med.name).length > 1 : false;
+        const label = med
+          ? twice
+            ? hi
+              ? `${med.time} वाली ${med.name}`
+              : `${med.name} (${med.time})`
+            : med.name
+          : f.group === "medicines"
+            ? f.label
+            : hi
+              ? f.label_hi
+              : f.label;
         return `${label}: ${optionLabel(f, after.values[id]!, hi ? "hi" : "en")}`;
       });
     const ack = filled.length
