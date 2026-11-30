@@ -1,0 +1,16 @@
+{
+  "name": "Suraksha — health check-ins by voice",
+  "short_name": "Suraksha",
+  "description": "She speaks; the daily health form fills itself. Family are called only when she needs them.",
+  "start_url": "/checkin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf8f4",
+  "theme_color": "#faf8f4",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

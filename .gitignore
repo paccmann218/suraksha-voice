@@ -1,0 +1,32 @@
+node_modules/
+dist/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# runtime data
+backend/data/
+
+# Wear OS
+.gradle/
+local.properties
+wear-os/.gradle/
+wear-os/**/build/
+wear-os/.artifacts/
+*.aar
+
+# Python
+__pycache__/
+*.pyc

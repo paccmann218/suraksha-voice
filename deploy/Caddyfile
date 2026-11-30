@@ -1,0 +1,12 @@
+# One origin for the browser: the API and its WebSockets under /api, /ws, /care;
+# everything else is the Next.js app. Caddy proxies WebSocket upgrades as-is.
+:80 {
+	encode gzip
+	@api path /api/* /ws /care /health
+	handle @api {
+		reverse_proxy api:3001
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

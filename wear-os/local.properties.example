@@ -1,0 +1,11 @@
+## Copy to local.properties (Android Studio adds sdk.dir automatically).
+## Point the watch at the Suraksha gateway. The watch derives /ws (SOS) from this URL.
+
+## Docker on your laptop, watch on the same Wi-Fi — use your laptop's LAN IP and port 3000:
+## orchestrator.ws=ws://192.168.1.42:3000/care
+## Running the API alone with `npm run dev` (port 3001):
+## orchestrator.ws=ws://192.168.1.42:3001/care
+## Public deployment behind HTTPS:
+## orchestrator.ws=wss://your-domain.example/care
+## Emulator builds can omit this line (defaults to ws://10.0.2.2:3001/care).
+## After changing this file: Gradle sync + rebuild/reinstall the APK.

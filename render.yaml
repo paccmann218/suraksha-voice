@@ -1,0 +1,43 @@
+# Render Blueprint for the public demo link: New → Blueprint → pick this repo.
+# Uses the single-container build (API + web on one port, HTTPS by Render — the
+# browser mic needs HTTPS). Fill the keys in the Render dashboard; never commit them.
+services:
+  - type: web
+    name: suraksha
+    runtime: docker
+    dockerfilePath: ./deploy/single/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: WISPR_API_KEY
+        sync: false
+      - key: WISPR_MODE
+        value: rest
+      - key: WISPR_LANGUAGES
+        value: hi,en
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_VOICE_FROM
+        sync: false
+      - key: TWILIO_SMS_FROM
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        sync: false
+      # Set to this service's https URL (e.g. https://suraksha.onrender.com) for spoken replies / press 1 / phone check-in
+      - key: PUBLIC_URL
+        sync: false
+      - key: CONTACT_PATIENT_PHONE
+        sync: false
+      - key: CONTACT_RAHUL_PHONE
+        sync: false
+      - key: CONTACT_PRIYA_PHONE
+        sync: false

@@ -1,0 +1,157 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Suraksha API on AWS: Express + WebSockets (Docker) on one EC2 instance with an
+  Elastic IP. Caddy on the instance serves HTTPS/WSS with a free Let's Encrypt
+  certificate for <ip>.sslip.io (no domain, no CloudFront needed). The website is
+  a separate stack (web.yaml, Amplify). Keys live in SSM Parameter Store under
+  ParamPath, never in this template.
+
+Parameters:
+  InstanceType:
+    Type: String
+    Default: t3.small
+    Description: t3.small (2 GB) builds the API image comfortably; t3.micro is free-tier but tight.
+  ParamPath:
+    Type: String
+    Default: /suraksha
+    Description: SSM Parameter Store path holding the app's environment (keys as SecureString).
+  LatestAmi:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  # ── API source bundle (deploy.py uploads api-source.tgz here) ───────────
+  SourceBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+
+  # ── Stable public address → https://<a-b-c-d>.sslip.io ───────────────────
+  ApiEip:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - { Key: Name, Value: suraksha-api }
+
+  ApiEipAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt ApiEip.AllocationId
+      InstanceId: !Ref ApiInstance
+
+  # ── API instance ─────────────────────────────────────────────────────────
+  ApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: suraksha-api
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${SourceBucket.Arn}/*"
+              - Effect: Allow
+                Action: [ssm:GetParametersByPath, ssm:GetParameters, ssm:GetParameter]
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ParamPath}"
+                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ParamPath}/*"
+
+  ApiInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref ApiRole]
+
+  ApiSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Suraksha API - HTTPS (Caddy) and HTTP for the certificate challenge
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS and WSS }
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP for the certificate challenge and redirect to HTTPS }
+
+  ApiInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmi
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref ApiInstanceProfile
+      SecurityGroupIds: [!GetAtt ApiSecurityGroup.GroupId]
+      MetadataOptions: { HttpTokens: required, HttpEndpoint: enabled }
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 20, VolumeType: gp3, Encrypted: true }
+      Tags:
+        - { Key: Name, Value: suraksha-api }
+      UserData:
+        Fn::Base64:
+          Fn::Sub:
+            - |
+              #!/bin/bash
+              set -eux
+              dnf install -y docker tar gzip
+              systemctl enable --now docker
+              mkdir -p /opt/suraksha
+              cat > /opt/suraksha/Caddyfile <<'EOF'
+              ${Domain} {
+                  encode gzip
+                  reverse_proxy suraksha-api:3001
+              }
+              EOF
+              cat > /opt/suraksha/refresh.sh <<'EOF'
+              #!/bin/bash
+              # Re-read config from SSM, fetch the latest API source, rebuild and restart.
+              set -euo pipefail
+              REGION=${AWS::Region}
+              BUCKET=${SourceBucket}
+              PARAMS=${ParamPath}
+              cd /opt/suraksha
+              for i in $(seq 1 180); do
+                aws s3 cp "s3://$BUCKET/api-source.tgz" api-source.tgz --region "$REGION" --only-show-errors && break
+                echo "waiting for api-source.tgz ($i)"; sleep 10
+              done
+              rm -rf src && mkdir src && tar -xzf api-source.tgz -C src
+              aws ssm get-parameters-by-path --path "$PARAMS/" --with-decryption --region "$REGION" \
+                --query 'Parameters[].[Name,Value]' --output text \
+                | while IFS=$'\t' read -r NAME VALUE; do echo "$(basename "$NAME")=$VALUE"; done > env.tmp
+              echo "DATA_DIR=/app/data" >> env.tmp
+              mv env.tmp env && chmod 600 env
+              docker network inspect suraksha >/dev/null 2>&1 || docker network create suraksha
+              docker build -t suraksha-api src
+              docker rm -f suraksha-api 2>/dev/null || true
+              docker run -d --name suraksha-api --network suraksha --restart always --env-file env -v suraksha-data:/app/data suraksha-api
+              if ! docker ps --format '{{.Names}}' | grep -qx caddy; then
+                docker rm -f caddy 2>/dev/null || true
+                docker run -d --name caddy --network suraksha --restart always -p 80:80 -p 443:443 \
+                  -v /opt/suraksha/Caddyfile:/etc/caddy/Caddyfile:ro -v caddy-data:/data caddy:2.8-alpine
+              fi
+              EOF
+              chmod +x /opt/suraksha/refresh.sh
+              /opt/suraksha/refresh.sh
+            - Domain: !Join ["", [!Join ["-", !Split [".", !Ref ApiEip]], ".sslip.io"]]
+
+Outputs:
+  ApiUrl:
+    Value: !Join ["", ["https://", !Join ["-", !Split [".", !Ref ApiEip]], ".sslip.io"]]
+  SourceBucketName:
+    Value: !Ref SourceBucket
+  ApiInstanceId:
+    Value: !Ref ApiInstance

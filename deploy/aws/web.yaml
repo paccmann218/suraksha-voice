@@ -1,0 +1,35 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Suraksha website on Amplify Hosting (Next.js static export, deployed by
+  deploy.py as a manual deployment — no Git connection needed). Amplify serves
+  it through its global CDN, so the region of this stack hardly matters.
+
+Resources:
+  WebApp:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: suraksha
+      Platform: WEB
+      CustomRules:
+        - { Source: "/checkin", Target: "/checkin/index.html", Status: "200" }
+        - { Source: "/doctor", Target: "/doctor/index.html", Status: "200" }
+        - { Source: "/sos", Target: "/sos/index.html", Status: "200" }
+        - { Source: "/command", Target: "/command/index.html", Status: "200" }
+        - { Source: "/profile", Target: "/profile/index.html", Status: "200" }
+        - { Source: "/family", Target: "/family/index.html", Status: "200" }
+        - { Source: "/patient", Target: "/sos/", Status: "301" }
+        - { Source: "/<*>", Target: "/404.html", Status: "404" }
+
+  WebBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt WebApp.AppId
+      BranchName: main
+      Stage: PRODUCTION
+      EnableAutoBuild: false
+
+Outputs:
+  WebUrl:
+    Value: !Sub "https://main.${WebApp.DefaultDomain}"
+  WebAppId:
+    Value: !GetAtt WebApp.AppId

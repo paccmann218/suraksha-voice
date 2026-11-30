@@ -1,0 +1,39 @@
+{
+  "profile": {
+    "id": "amma",
+    "name": "Amma",
+    "full_name": "Kamala Sharma",
+    "age": 72,
+    "gender": "female",
+    "address": "Jayanagar 4th Block, Bengaluru",
+    "language": "hi-IN",
+    "timezone": "Asia/Kolkata",
+    "conditions": ["Hypertension (high BP)", "Type 2 diabetes"],
+    "medications": [
+      { "id": "amlodipine_am", "name": "Amlodipine 5 mg", "time": "08:00", "purpose": "for blood pressure, after food" },
+      { "id": "metformin_am", "name": "Metformin 500 mg", "time": "08:30", "purpose": "for sugar, with breakfast" },
+      { "id": "metformin_pm", "name": "Metformin 500 mg", "time": "20:30", "purpose": "for sugar, with dinner" },
+      { "id": "amlodipine_pm", "name": "Amlodipine 5 mg", "time": "21:00", "purpose": "for blood pressure, after food" }
+    ],
+    "doctor": "Dr. Rao, Jayanagar General Hospital",
+    "notes": "Bad knee on cold mornings. Spare key is with Sunita aunty next door."
+  },
+  "contacts": [
+    { "id": "rahul", "name": "Rahul", "relation": "son", "role": "family", "order": 1, "city": "Pune", "phone": "" },
+    { "id": "priya", "name": "Priya", "relation": "daughter", "role": "family", "order": 2, "city": "Bengaluru", "phone": "" },
+    { "id": "sunita", "name": "Sunita aunty", "relation": "neighbour", "role": "neighbour", "order": 3, "city": "Bengaluru", "phone": "" },
+    { "id": "dr_rao", "name": "Dr. Rao", "relation": "doctor", "role": "doctor", "order": 9, "city": "Bengaluru", "phone": "" }
+  ],
+  "simulated_history": [
+    { "days_ago": 10, "doses": "all", "dizziness": "none", "sugar": 142, "sleep": "good", "notes": "Usual morning; tea on the balcony" },
+    { "days_ago": 9, "doses": "all", "dizziness": "none", "sugar": 151, "sleep": "good", "notes": "BP tablet after breakfast" },
+    { "days_ago": 8, "doses": "missed_pm", "dizziness": "none", "sugar": 168, "sleep": "ok", "notes": "Forgot the night tablet, watching TV" },
+    { "days_ago": 7, "doses": "all", "dizziness": "mild", "sugar": 139, "sleep": "good", "notes": "Felt dizzy getting up from the chair" },
+    { "days_ago": 6, "doses": "all", "dizziness": "mild", "sugar": 147, "sleep": "ok", "notes": "Dizzy again on standing in the morning" },
+    { "days_ago": 5, "doses": "missed_pm", "dizziness": "none", "sugar": 173, "sleep": "poor", "notes": "Up three times at night for the bathroom" },
+    { "days_ago": 4, "doses": "all", "dizziness": "mild", "sugar": 158, "sleep": "ok", "notes": "Walked to the temple, a little dizzy after" },
+    { "days_ago": 3, "doses": "all", "dizziness": "none", "sugar": 144, "sleep": "good", "notes": "Sunday chai with Sunita aunty" },
+    { "days_ago": 2, "doses": "all", "dizziness": "mild", "sugar": 150, "sleep": "good", "notes": "Dizzy when standing up quickly" },
+    { "days_ago": 1, "doses": "missed_pm", "dizziness": "mild", "sugar": 176, "sleep": "poor", "notes": "Slept late, skipped the night tablet" }
+  ]
+}

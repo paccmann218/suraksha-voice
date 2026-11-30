@@ -1,0 +1,69 @@
+# Suraksha — `docker compose up --build`, then open http://localhost:3000
+# Starts with no keys at all. Put keys in a .env file next to this one
+# (copy .env.example) to switch on Wispr Flow, the AI agent and real calls.
+name: suraksha
+
+services:
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /app/data
+      # Wispr Flow (speech-to-text)
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      WISPR_MODE: ${WISPR_MODE:-rest}
+      WISPR_LANGUAGES: ${WISPR_LANGUAGES:-hi,en}
+      # AI agent (either key; LLM_PROVIDER=auto picks whichever is set)
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+      ANTHROPIC_EFFORT: ${ANTHROPIC_EFFORT:-low}
+      # Calls and messages (simulated and labelled when unset)
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_VOICE_FROM: ${TWILIO_VOICE_FROM:-}
+      TWILIO_SMS_FROM: ${TWILIO_SMS_FROM:-}
+      TWILIO_WHATSAPP_FROM: ${TWILIO_WHATSAPP_FROM:-}
+      TWILIO_VOICE_NAME: ${TWILIO_VOICE_NAME:-Polly.Aditi}
+      TWILIO_SYNC_WEBHOOKS: ${TWILIO_SYNC_WEBHOOKS:-false}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-}
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+      # Phone numbers for the seeded household (E.164)
+      CONTACT_PATIENT_PHONE: ${CONTACT_PATIENT_PHONE:-}
+      CONTACT_RAHUL_PHONE: ${CONTACT_RAHUL_PHONE:-}
+      CONTACT_PRIYA_PHONE: ${CONTACT_PRIYA_PHONE:-}
+      CONTACT_SUNITA_PHONE: ${CONTACT_SUNITA_PHONE:-}
+      CONTACT_DR_RAO_PHONE: ${CONTACT_DR_RAO_PHONE:-}
+      # Timing
+      ESCALATION_ACK_TIMEOUT_MS: ${ESCALATION_ACK_TIMEOUT_MS:-45000}
+      SIMULATED_ACK_TIMEOUT_MS: ${SIMULATED_ACK_TIMEOUT_MS:-20000}
+      FALL_NO_RESPONSE_MS: ${FALL_NO_RESPONSE_MS:-60000}
+      SOS_CHECKIN_INTERVAL_MS: ${SOS_CHECKIN_INTERVAL_MS:-30000}
+      SOS_MAX_CHECKINS: ${SOS_MAX_CHECKINS:-4}
+    volumes:
+      - suraksha-data:/app/data
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      - api
+
+  gateway:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "${SURAKSHA_PORT:-3000}:80"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+volumes:
+  suraksha-data:
