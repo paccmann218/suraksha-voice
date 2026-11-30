@@ -1,14 +1,12 @@
 # Suraksha web (Next.js standalone)
-FROM node:20-alpine AS deps
+# Install and build in one stage (no node_modules copy between stages), then
+# ship only the small standalone server.
+FROM node:20-alpine AS build
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
-
-FROM node:20-alpine AS build
-WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
